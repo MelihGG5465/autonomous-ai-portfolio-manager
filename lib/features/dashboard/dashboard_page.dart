@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/currency_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/app_panel.dart';
 import '../../widgets/stat_card.dart';
@@ -9,138 +10,158 @@ class DashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Dashboard',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
+    final currency = CurrencyController.instance;
 
-          const SizedBox(height: 6),
-
-          const Text(
-            'Autonomous portfolio overview',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          const Wrap(
-            spacing: 16,
-            runSpacing: 16,
+    return AnimatedBuilder(
+      animation: currency,
+      builder: (context, child) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              StatCard(
-                title: 'Portfolio Value',
-                value: '\$10,000.00',
-                subtitle: 'Paper trading balance',
-                icon: Icons.account_balance_wallet_outlined,
+              const Text(
+                'Dashboard',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              StatCard(
-                title: 'Daily P&L',
-                value: '+\$0.00',
-                subtitle: '0.00%',
-                valueColor: AppColors.success,
-                icon: Icons.trending_up,
+
+              const SizedBox(height: 6),
+
+              const Text(
+                'Autonomous portfolio overview',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
               ),
-              StatCard(
-                title: 'Total P&L',
-                value: '+\$0.00',
-                subtitle: 'Since inception',
-                valueColor: AppColors.success,
-                icon: Icons.show_chart,
+
+              const SizedBox(height: 28),
+
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  StatCard(
+                    title: 'Portfolio Value',
+                    value: currency.formatFromUsd(
+                      10000,
+                    ),
+                    subtitle: 'Paper trading balance',
+                    icon: Icons.account_balance_wallet_outlined,
+                  ),
+
+                  StatCard(
+                    title: 'Daily P&L',
+                    value: currency.formatSignedFromUsd(
+                      0,
+                    ),
+                    subtitle: '0.00%',
+                    valueColor: AppColors.success,
+                    icon: Icons.trending_up,
+                  ),
+
+                  StatCard(
+                    title: 'Total P&L',
+                    value: currency.formatSignedFromUsd(
+                      0,
+                    ),
+                    subtitle: 'Since inception',
+                    valueColor: AppColors.success,
+                    icon: Icons.show_chart,
+                  ),
+
+                  const StatCard(
+                    title: 'Risk Score',
+                    value: '0.0 / 10',
+                    subtitle: 'Low risk',
+                    icon: Icons.shield_outlined,
+                  ),
+                ],
               ),
-              StatCard(
-                title: 'Risk Score',
-                value: '0.0 / 10',
-                subtitle: 'Low risk',
-                icon: Icons.shield_outlined,
+
+              const SizedBox(height: 28),
+
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth < 850) {
+                    return const Column(
+                      children: [
+                        AppPanel(
+                          title: 'Portfolio Performance',
+                          height: 310,
+                          child: PortfolioChartPlaceholder(),
+                        ),
+                        SizedBox(height: 18),
+                        AppPanel(
+                          title: 'AI Market Outlook',
+                          height: 310,
+                          child: AIMarketOutlook(),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: AppPanel(
+                          title: 'Portfolio Performance',
+                          height: 310,
+                          child: PortfolioChartPlaceholder(),
+                        ),
+                      ),
+                      SizedBox(width: 18),
+                      Expanded(
+                        child: AppPanel(
+                          title: 'AI Market Outlook',
+                          height: 310,
+                          child: AIMarketOutlook(),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+
+              const SizedBox(height: 18),
+
+              const AppPanel(
+                title: 'System Status',
+                child: Column(
+                  children: [
+                    SystemStatusRow(
+                      title: 'Market Data',
+                      status: 'Connected',
+                      statusColor: AppColors.success,
+                    ),
+                    SystemStatusRow(
+                      title: 'AI Engine',
+                      status: 'Offline',
+                      statusColor: AppColors.textMuted,
+                    ),
+                    SystemStatusRow(
+                      title: 'Risk Engine',
+                      status: 'Ready',
+                      statusColor: AppColors.success,
+                    ),
+                    SystemStatusRow(
+                      title: 'Trading Mode',
+                      status: 'Paper Trading',
+                      statusColor: AppColors.warning,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-
-          const SizedBox(height: 28),
-
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 850) {
-                return const Column(
-                  children: [
-                    AppPanel(
-                      title: 'Portfolio Performance',
-                      height: 310,
-                      child: PortfolioChartPlaceholder(),
-                    ),
-                    SizedBox(height: 18),
-                    AppPanel(
-                      title: 'AI Market Outlook',
-                      height: 310,
-                      child: AIMarketOutlook(),
-                    ),
-                  ],
-                );
-              }
-
-              return const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: AppPanel(
-                      title: 'Portfolio Performance',
-                      height: 310,
-                      child: PortfolioChartPlaceholder(),
-                    ),
-                  ),
-                  SizedBox(width: 18),
-                  Expanded(
-                    child: AppPanel(
-                      title: 'AI Market Outlook',
-                      height: 310,
-                      child: AIMarketOutlook(),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-
-          const SizedBox(height: 18),
-
-          const AppPanel(
-            title: 'System Status',
-            child: Column(
-              children: [
-                SystemStatusRow(
-                  title: 'Market Data',
-                  status: 'Not connected',
-                ),
-                SystemStatusRow(
-                  title: 'AI Engine',
-                  status: 'Offline',
-                ),
-                SystemStatusRow(
-                  title: 'Risk Engine',
-                  status: 'Ready',
-                ),
-                SystemStatusRow(
-                  title: 'Trading Mode',
-                  status: 'Paper Trading',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -207,7 +228,9 @@ class AIMarketOutlook extends StatelessWidget {
             ),
           ],
         ),
+
         SizedBox(height: 20),
+
         Text(
           'AI market analysis is currently disabled.',
           style: TextStyle(
@@ -215,7 +238,9 @@ class AIMarketOutlook extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
         ),
+
         SizedBox(height: 10),
+
         Text(
           'Market data and AI services will be connected in a later stage.',
           style: TextStyle(
@@ -232,17 +257,21 @@ class AIMarketOutlook extends StatelessWidget {
 class SystemStatusRow extends StatelessWidget {
   final String title;
   final String status;
+  final Color? statusColor;
 
   const SystemStatusRow({
     super.key,
     required this.title,
     required this.status,
+    this.statusColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      padding: const EdgeInsets.symmetric(
+        vertical: 9,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -255,9 +284,9 @@ class SystemStatusRow extends StatelessWidget {
           ),
           Text(
             status,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
+              color: statusColor ?? AppColors.textPrimary,
             ),
           ),
         ],

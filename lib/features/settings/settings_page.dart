@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/currency_selector.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/app_panel.dart';
 
@@ -43,6 +44,45 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
 
           const SizedBox(height: 28),
+
+        const AppPanel(
+  title: 'Display Currency',
+  child: Row(
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Portfolio Currency',
+              style: TextStyle(
+                fontWeight:
+                    FontWeight.w600,
+              ),
+            ),
+            SizedBox(
+              height: 5,
+            ),
+            Text(
+              'Choose how monetary values are displayed.',
+              style: TextStyle(
+                color:
+                    AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+      CurrencySelector(),
+    ],
+  ),
+),
+
+const SizedBox(
+  height: 18,
+),
+
 
           AppPanel(
             title: 'Trading Mode',

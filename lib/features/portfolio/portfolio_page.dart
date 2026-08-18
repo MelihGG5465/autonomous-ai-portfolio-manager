@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/currency_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/portfolio_asset.dart';
 import '../../widgets/app_panel.dart';
@@ -49,84 +50,101 @@ class PortfolioPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Portfolio',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
+    final currency = CurrencyController.instance;
 
-          const SizedBox(height: 6),
-
-          const Text(
-            'Current asset allocation and portfolio performance',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          const Wrap(
-            spacing: 16,
-            runSpacing: 16,
+    return AnimatedBuilder(
+      animation: currency,
+      builder: (context, child) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              StatCard(
-                title: 'Portfolio Value',
-                value: '\$10,000.00',
-                subtitle: 'Current total value',
-                icon: Icons.account_balance_wallet_outlined,
+              const Text(
+                'Portfolio',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              StatCard(
-                title: 'Invested',
-                value: '\$4,500.00',
-                subtitle: '45% invested',
-                icon: Icons.pie_chart_outline,
+
+              const SizedBox(height: 6),
+
+              const Text(
+                'Current asset allocation and portfolio performance',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                ),
               ),
-              StatCard(
-                title: 'Cash',
-                value: '\$5,500.00',
-                subtitle: '55% available',
-                icon: Icons.payments_outlined,
+
+              const SizedBox(height: 28),
+
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  StatCard(
+                    title: 'Portfolio Value',
+                    value: currency.formatFromUsd(
+                      10000,
+                    ),
+                    subtitle: 'Current total value',
+                    icon: Icons.account_balance_wallet_outlined,
+                  ),
+                  StatCard(
+                    title: 'Invested',
+                    value: currency.formatFromUsd(
+                      4500,
+                    ),
+                    subtitle: '45% invested',
+                    icon: Icons.pie_chart_outline,
+                  ),
+                  StatCard(
+                    title: 'Cash',
+                    value: currency.formatFromUsd(
+                      5500,
+                    ),
+                    subtitle: '55% available',
+                    icon: Icons.payments_outlined,
+                  ),
+                  StatCard(
+                    title: '24h P&L',
+                    value: currency.formatSignedFromUsd(
+                      86.40,
+                    ),
+                    subtitle: '+0.86%',
+                    valueColor: AppColors.success,
+                    icon: Icons.trending_up,
+                  ),
+                ],
               ),
-              StatCard(
-                title: '24h P&L',
-                value: '+\$86.40',
-                subtitle: '+0.86%',
-                valueColor: AppColors.success,
-                icon: Icons.trending_up,
+
+              const SizedBox(height: 28),
+
+              AppPanel(
+                title: 'Assets',
+                child: Column(
+                  children: [
+                    const PortfolioHeader(),
+
+                    const Divider(
+                      height: 28,
+                      color: AppColors.border,
+                    ),
+
+                    ...assets.map(
+                      (asset) => PortfolioAssetRow(
+                        asset: asset,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-
-          const SizedBox(height: 28),
-
-          AppPanel(
-            title: 'Assets',
-            child: Column(
-              children: [
-                const PortfolioHeader(),
-                const Divider(
-                  height: 28,
-                  color: AppColors.border,
-                ),
-                ...assets.map(
-                  (asset) => PortfolioAssetRow(
-                    asset: asset,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -213,6 +231,7 @@ class PortfolioAssetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currency = CurrencyController.instance;
     final positive = asset.dailyChange >= 0;
 
     return Container(
@@ -243,7 +262,9 @@ class PortfolioAssetRow extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 const SizedBox(width: 12),
+
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -269,7 +290,9 @@ class PortfolioAssetRow extends StatelessWidget {
 
           Expanded(
             child: Text(
-              '\$${asset.price.toStringAsFixed(2)}',
+              currency.formatFromUsd(
+                asset.price,
+              ),
               textAlign: TextAlign.right,
             ),
           ),
@@ -286,7 +309,9 @@ class PortfolioAssetRow extends StatelessWidget {
 
           Expanded(
             child: Text(
-              '\$${asset.value.toStringAsFixed(2)}',
+              currency.formatFromUsd(
+                asset.value,
+              ),
               textAlign: TextAlign.right,
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
@@ -308,7 +333,8 @@ class PortfolioAssetRow extends StatelessWidget {
             child: Text(
               asset.dailyChange == 0
                   ? '0.00%'
-                  : '${positive ? '+' : ''}${asset.dailyChange.toStringAsFixed(2)}%',
+                  : '${positive ? '+' : ''}'
+                      '${asset.dailyChange.toStringAsFixed(2)}%',
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontWeight: FontWeight.w600,
