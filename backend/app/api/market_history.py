@@ -35,7 +35,7 @@ async def get_market_candles(
     ),
     limit: int = Query(
         default=168,
-        ge=20,
+        ge=1,
         le=500,
     ),
 ) -> list[MarketCandle]:
